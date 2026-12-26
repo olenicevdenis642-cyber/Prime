@@ -1,0 +1,8 @@
+{
+  "appId": "com.Mess.Prime",
+  "appName": "Prime",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
