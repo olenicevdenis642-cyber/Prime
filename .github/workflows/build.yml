@@ -16,17 +16,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          cp index.html style.css app.js supabase.min.js manifest.json sw.js icon.png logo.png www/
+
       - name: Install Capacitor and Add Android
         run: |
           npm install
           npx cap add android
+
       - name: Configure Permissions and App Icon
         run: |
+          pip install pillow
           python3 - << 'PY'
           import os, shutil
           from PIL import Image
 
-          # 1. Разрешения для камеры, микрофона и интернета
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r") as f:
               m = f.read()
@@ -43,7 +50,6 @@ jobs:
           with open(manifest_path, "w") as f:
               f.write(m)
 
-          # 2. Замена стандартной иконки Android на prime_icon_512.png
           res_dir = "android/app/src/main/res"
           sizes = {
               "mipmap-mdpi": 48,
@@ -62,11 +68,13 @@ jobs:
                   resized.save(os.path.join(target_dir, "ic_launcher_foreground.png"))
           PY
           npx cap sync android
+
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
       - name: Upload Prime APK
         uses: actions/upload-artifact@v4
         with:
