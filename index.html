@@ -3,207 +3,196 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Prime</title>
-  <link rel="icon" href="logo.png" type="image/png">
+  <title>Prime Messenger</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2481cc">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="style.css">
-  <script src="supabase.min.js"></script>
 </head>
 <body>
-
-  <div id="screen-banned" class="screen auth-screen">
-    <div class="auth-card ban-card">
-      <div class="ban-icon">⛔</div>
-      <h2>Аккаунт заблокирован</h2>
-      <p class="muted" style="margin:0.75rem 0;">Ваш доступ к Prime ограничен навсегда.</p>
-      <div class="ban-reason-box" id="ban-reason-display">Причина: нарушение правил</div>
-      <button class="btn-danger" onclick="logoutUser()">Выйти</button>
-    </div>
-  </div>
-
-  <div id="screen-auth" class="screen active auth-screen">
+  <div id="auth-screen" class="screen">
     <div class="auth-card">
-      <img src="logo.png" alt="Prime" class="auth-logo">
-      <h2>Prime</h2><div id="db-status-badge" style="font-size:0.8rem;margin:0.3rem 0;color:#f59e0b;">Проверка связи с базой...</div>
-      <p class="muted" id="auth-subtitle">Войдите или создайте аккаунт</p>
+      <img src="icon.png" class="auth-logo" alt="Prime">
+      <h1>Prime</h1>
+      <p id="db-status" class="status-badge">Проверка базы Prime...</p>
       <form id="auth-form">
         <input type="email" id="auth-email" placeholder="Электронная почта" required>
-        <input type="password" id="auth-pass" placeholder="Пароль (минимум 6 символов)" required minlength="6">
+        <input type="password" id="auth-pass" placeholder="Пароль (минимум 6 символов)" required>
         <div id="register-fields" class="hidden">
-          <input type="text" id="auth-name" placeholder="Ваше имя (например, Денис)">
-          <input type="text" id="auth-username" placeholder="Уникальный @username (латиницей)">
+          <input type="text" id="auth-name" placeholder="Ваше имя (напр. Denis)">
+          <input type="text" id="auth-username" placeholder="Юзернейм (напр. @Creator)">
         </div>
-        <button type="submit" class="btn-primary" id="auth-submit-btn">Войти</button>
+        <button type="submit" id="auth-submit-btn" class="btn-primary">Войти в Prime</button>
       </form>
-      <button type="button" class="btn-link" id="toggle-auth-mode">Нет аккаунта? Зарегистрироваться</button>
+      <button type="button" id="toggle-auth-mode" class="btn-link">Нет аккаунта? Зарегистрироваться</button>
       <p id="auth-error" class="error-text"></p>
     </div>
   </div>
 
-  <div id="screen-main" class="screen">
-    <header class="app-header">
-      <div class="header-left">
-        <img src="logo.png" alt="P" class="mini-logo">
-        <h1 class="app-title">Prime <span id="header-badge" class="badge hidden">★</span></h1>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="btn-theme" title="Сменить тему">☀️</button>
-        <button class="icon-btn hidden" id="btn-open-admin" title="Админ-панель">🛡️</button>
-        <button class="premium-pill" id="btn-open-premium">★ Premium</button>
-        <button class="icon-btn" id="btn-my-profile" title="Профиль">👤</button>
-      </div>
-    </header>
-
-    <div class="tabs-bar">
-      <button class="tab-btn active" data-tab="chats">Чаты</button>
-      <button class="tab-btn" data-tab="wall">Стена</button>
-      <button class="tab-btn" data-tab="showcase">Витрина</button>
-    </div>
-
-    <div id="tab-chats" class="tab-content active">
-      <div class="search-row">
-        <input type="text" id="user-search-input" placeholder="Поиск по @username или имени...">
-        <button class="btn-small" id="btn-new-group">+ Чат</button>
-      </div>
-      <div id="search-results" class="chat-list hidden"></div>
-      <div id="chat-list" class="chat-list"></div>
-    </div>
-
-    <div id="tab-wall" class="tab-content">
-      <form id="wall-form" class="composer-box">
-        <textarea id="wall-input" rows="2" placeholder="Что нового? Опубликуйте запись на Стене Prime..."></textarea>
-        <div class="composer-actions">
-          <label class="attach-label">📷 Прикрепить фото <input type="file" id="wall-file" accept="image/*" hidden></label>
-          <button type="submit" class="btn-small">Опубликовать</button>
+  <div id="main-screen" class="screen hidden">
+    <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
+    <aside id="side-drawer" class="side-drawer">
+      <div class="drawer-header">
+        <div class="drawer-top-row">
+          <div id="drawer-avatar" class="avatar-circle lg">P</div>
+          <button class="icon-btn light" onclick="toggleTheme()">🌓</button>
         </div>
-      </form>
-      <div id="wall-feed" class="feed-list"></div>
-    </div>
-
-    <div id="tab-showcase" class="tab-content">
-      <div class="showcase-header">
-        <span>Витрина Prime Work (Еда и Товары)</span>
-        <button class="btn-small" id="btn-add-item">+ Добавить</button>
+        <div class="name-row">
+          <span id="drawer-name">Пользователь</span>
+          <span id="drawer-verified" class="verified-badge hidden">✓</span>
+        </div>
+        <div id="drawer-username" class="drawer-sub">@username</div>
+        <div id="drawer-rank-pill" class="status-pill">Участник</div>
       </div>
-      <div id="showcase-list" class="showcase-grid"></div>
-    </div>
+      <nav class="drawer-menu">
+        <button class="drawer-item" onclick="closeDrawer(); openModal('modal-create-chat', 'group')"><span class="d-ico">👥</span> Новая группа</button>
+        <button class="drawer-item" onclick="closeDrawer(); openModal('modal-create-chat', 'channel')"><span class="d-ico">📢</span> Создать канал</button>
+        <button class="drawer-item" onclick="closeDrawer(); openModal('modal-bots')"><span class="d-ico">🤖</span> Мои боты (BotFather)</button>
+        <button class="drawer-item" onclick="closeDrawer(); openModal('modal-folders')"><span class="d-ico">📁</span> Папки с чатами</button>
+        <div class="drawer-divider"></div>
+        <button class="drawer-item" onclick="closeDrawer(); openModal('modal-business')"><span class="d-ico">💼</span> Prime Business <span class="badge-mini">PRO</span></button>
+        <button class="drawer-item" onclick="closeDrawer(); openModal('modal-settings')"><span class="d-ico">⚙️</span> Настройки</button>
+        <button id="drawer-admin-btn" class="drawer-item hidden" onclick="closeDrawer(); openModal('modal-admin')"><span class="d-ico">🛡️</span> Панель Администратора</button>
+      </nav>
+    </aside>
+
+    <header class="top-bar">
+      <button class="icon-btn" onclick="openDrawer()">☰</button>
+      <div class="top-title"><img src="icon.png" style="width:26px;height:26px;border-radius:7px;object-fit:cover;"><span>Prime</span><span id="header-verified" class="verified-badge sm hidden">✓</span></div>
+      <button class="icon-btn" onclick="openModal('modal-new-dm')">✏️</button>
+    </header>
+    <div class="search-wrap"><input type="text" id="chat-search" placeholder="🔍 Поиск чатов, людей или @ботов..." oninput="renderChatList()"></div>
+    <div id="folder-tabs" class="folder-tabs"></div>
+    <div id="chat-list" class="chat-list"></div>
+    <button class="fab-btn" onclick="openModal('modal-new-dm')">✎</button>
   </div>
-
-  <div id="screen-dialog" class="screen">
-    <header class="app-header">
-      <div class="header-left">
-        <button class="icon-btn" id="btn-back-chats">⬅</button>
-        <div class="dialog-avatar" id="dialog-avatar">?</div>
-        <div>
-          <div class="dialog-name" id="dialog-name">Чат</div>
-          <div class="dialog-status" id="dialog-status">@username</div>
-        </div>
+  <div id="chat-screen" class="screen hidden">
+    <header class="chat-header">
+      <button class="icon-btn" onclick="closeChat()">←</button>
+      <div id="active-chat-avatar" class="avatar-circle sm">Ч</div>
+      <div class="chat-header-info">
+        <div class="name-row"><span id="active-chat-title">Чат</span><span id="active-chat-verified" class="verified-badge sm hidden">✓</span></div>
+        <div id="active-chat-sub" class="chat-sub">в сети</div>
       </div>
+      <button id="btn-quick-replies" class="icon-btn hidden" onclick="toggleQuickRepliesBar()">⚡</button>
     </header>
-    <div class="messages-area" id="messages-area"></div>
-    <div id="reply-bar" class="reply-preview hidden">
-      <span id="reply-text-preview">Ответ на сообщение</span>
-      <button type="button" class="icon-btn" onclick="cancelReply()">✖</button>
-    </div>
-    <div id="record-bar" class="record-bar hidden">
-      <span class="rec-dot">●</span> <span id="record-timer">Запись 00:00...</span>
-      <button type="button" class="btn-small" id="btn-stop-record">Отправить</button>
-      <button type="button" class="icon-btn" id="btn-cancel-record">✖</button>
-    </div>
-    <form class="input-bar" id="message-form">
-      <label class="icon-btn" title="Фото">📎<input type="file" id="chat-file" accept="image/*" hidden></label>
-      <input type="text" id="message-input" placeholder="Сообщение..." autocomplete="off">
-      <button type="button" class="icon-btn" id="btn-rec-voice" title="Голосовое">🎤</button>
-      <button type="button" class="icon-btn" id="btn-rec-sphere" title="Видео-сфера">🎥</button>
+    <div id="quick-replies-bar" class="quick-replies-bar hidden"></div>
+    <div id="messages-box" class="messages-box"></div>
+    <form id="msg-form" class="msg-input-bar">
+      <label class="icon-btn">📎<input type="file" id="msg-file-input" accept="image/*" hidden onchange="sendPhotoMessage(this)"></label>
+      <input type="text" id="msg-input" placeholder="Сообщение или /команда..." autocomplete="off">
       <button type="submit" class="send-btn">➤</button>
     </form>
   </div>
 
-  <div id="modal-group" class="modal hidden">
-    <div class="modal-card">
-      <h3>Создать Сообщество или Канал</h3>
-      <select id="group-type" class="styled-select">
-        <option value="group">Группа (общий чат)</option>
-        <option value="channel">Канал (публикации автора)</option>
-      </select>
-      <input type="text" id="group-title" placeholder="Название">
-      <input type="text" id="group-desc" placeholder="Описание">
-      <button class="btn-primary" id="btn-create-group">Создать</button>
-      <button class="btn-link" onclick="closeModal('modal-group')">Отмена</button>
-    </div>
-  </div>
-
-  <div id="modal-sphere" class="modal hidden">
-    <div class="modal-card">
-      <h3>Видео-сфера Prime</h3>
-      <video id="sphere-preview" autoplay muted playsinline class="sphere-cam"></video>
-      <button class="btn-danger" id="btn-finish-sphere">⏹ Остановить и отправить</button>
-      <button class="btn-link" id="btn-abort-sphere">Отмена</button>
-    </div>
-  </div>
-
-  <div id="modal-profile" class="modal hidden">
-    <div class="modal-card">
-      <h3>Профиль Prime</h3>
-      <p class="muted" id="prof-username">@user</p>
-      <input type="text" id="prof-name" placeholder="Ваше имя">
-      <input type="text" id="prof-bio" placeholder="О себе / Статус">
-      <div class="biz-toggle-box">
-        <label><input type="checkbox" id="prof-is-biz"> Бизнес-режим (Prime Work)</label>
-        <input type="text" id="prof-hours" placeholder="Часы работы (напр. 09:00 - 22:00)">
-        <input type="text" id="prof-greeting" placeholder="Авто-приветствие клиентам">
+  <div id="modal-settings" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3>Настройки Prime</h3><button class="icon-btn" onclick="closeModal('modal-settings')">✕</button></div>
+    <div class="modal-body">
+      <div class="avatar-upload-box"><div id="settings-avatar-preview" class="avatar-circle xl">P</div>
+        <label class="btn-secondary sm">📷 Загрузить аватарку<input type="file" id="avatar-file-input" accept="image/*" hidden onchange="uploadAvatar(this)"></label>
       </div>
-      <button class="btn-primary" id="btn-save-profile">Сохранить</button>
-      <button class="btn-danger" onclick="logoutUser()">Выйти</button>
-      <button class="btn-link" onclick="closeModal('modal-profile')">Закрыть</button>
+      <label class="field-label">Ваш ID</label><input type="text" id="set-my-id" readonly style="font-size:12px;opacity:0.7;">
+      <label class="field-label">Имя</label><input type="text" id="set-name">
+      <label class="field-label">Юзернейм</label><input type="text" id="set-username">
+      <label class="field-label">О себе</label><input type="text" id="set-bio">
+      <label class="field-label">Статус (Premium)</label><input type="text" id="set-status" placeholder="🚀 На связи">
+      <div class="toggle-row"><div><strong>Prime Premium + Галочка ✓</strong></div><input type="checkbox" id="set-premium" class="switch-chk"></div>
+      <div class="toggle-row"><div><strong>Тёмная тема</strong></div><input type="checkbox" id="set-dark-theme" class="switch-chk" onchange="toggleTheme(this.checked)"></div>
+      <button class="btn-primary" onclick="saveSettings()">Сохранить</button>
+      <button class="btn-danger" onclick="logoutUser()">Выйти из аккаунта</button>
     </div>
-  </div>
+  </div></div>
 
-  <div id="modal-premium" class="modal hidden">
-    <div class="modal-card premium-border">
-      <div class="premium-icon">★</div>
-      <h3>Prime Premium</h3>
-      <ul class="perks-list">
-        <li>★ Золотой значок звезды у ника</li>
-        <li>🎨 Эксклюзивная градиентная тема чатов</li>
-        <li>💼 Бизнес-витрина, меню еды и автоответы</li>
-        <li>🎥 Безлимитные видео-сферы и голосовые</li>
-      </ul>
-      <button class="btn-gold" id="btn-toggle-premium">Активировать / Переключить</button>
-      <button class="btn-link" onclick="closeModal('modal-premium')">Закрыть</button>
+  <div id="modal-folders" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3>Папки с чатами</h3><button class="icon-btn" onclick="closeModal('modal-folders')">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="new-folder-name" placeholder="Название папки (напр. Личное)">
+      <select id="new-folder-filter"><option value="all">Все чаты</option><option value="dm">Личные</option><option value="group">Группы</option><option value="channel">Каналы</option><option value="bot">Боты</option></select>
+      <button class="btn-primary sm" onclick="addCustomFolder()">+ Добавить папку</button>
+      <div id="custom-folders-list" class="list-cards" style="margin-top:10px;"></div>
     </div>
-  </div>
+  </div></div>
 
-  <div id="modal-admin" class="modal hidden">
-    <div class="modal-card">
-      <h3>🛡️ Панель Администратора</h3>
-      <p class="muted">Управление пользователями Prime</p>
-      <input type="text" id="admin-target-user" placeholder="Введите @username пользователя">
-      <input type="text" id="admin-ban-reason" placeholder="Причина бана">
-      <div class="admin-grid-btns">
-        <button class="btn-danger" onclick="adminAction('ban')">⛔ Бан навсегда</button>
-        <button class="btn-primary" onclick="adminAction('unban')">✅ Разбанить</button>
-        <button class="btn-gold" onclick="adminAction('give_prem')">★ Выдать Premium</button>
-        <button class="btn-secondary" onclick="adminAction('rem_prem')">Снять Premium</button>
+  <div id="modal-business" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3>💼 Prime Business</h3><button class="icon-btn" onclick="closeModal('modal-business')">✕</button></div>
+    <div class="modal-body">
+      <div class="toggle-row"><div><strong>Бизнес-режим</strong></div><input type="checkbox" id="biz-enabled" class="switch-chk"></div>
+      <input type="text" id="biz-hours" placeholder="Часы работы (09:00 - 20:00)">
+      <input type="text" id="biz-greeting" placeholder="Авто-приветствие">
+      <input type="text" id="biz-quick" placeholder="Быстрые ответы через ;">
+      <button class="btn-primary" onclick="saveBusiness()">Сохранить</button>
+    </div>
+  </div></div>
+
+  <div id="modal-bots" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3>🤖 BotFather</h3><button class="icon-btn" onclick="closeModal('modal-bots')">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="bot-name" placeholder="Имя бота">
+      <input type="text" id="bot-username" placeholder="Юзернейм (helper_bot)">
+      <input type="text" id="bot-welcome" placeholder="Ответ на /start">
+      <button class="btn-primary" onclick="createBot()">Создать бота</button>
+      <div id="my-bots-list" class="list-cards" style="margin-top:10px;"></div>
+    </div>
+  </div></div>
+
+  <div id="modal-create-chat" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3 id="create-chat-heading">Создать</h3><button class="icon-btn" onclick="closeModal('modal-create-chat')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="create-chat-type" value="group">
+      <input type="text" id="new-chat-title" placeholder="Название">
+      <input type="text" id="new-chat-desc" placeholder="Описание">
+      <button class="btn-primary" onclick="createGroupOrChannel()">Создать</button>
+    </div>
+  </div></div>
+
+  <div id="modal-new-dm" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3>Написать</h3><button class="icon-btn" onclick="closeModal('modal-new-dm')">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="dm-search-input" placeholder="Поиск @username или имени..." oninput="searchPeopleAndBots()">
+      <div id="dm-search-results" class="list-cards"></div>
+    </div>
+  </div></div>
+
+  <div id="modal-admin" class="modal hidden"><div class="modal-card">
+    <div class="modal-head"><h3>🛡️ Админ-панель и Команды</h3><button class="icon-btn" onclick="closeModal('modal-admin')">✕</button></div>
+    <div class="modal-body">
+      <div id="admin-my-perms" class="hint" style="background:var(--surface-2);padding:8px;border-radius:10px;"></div>
+      <label class="field-label">Консоль команд (/help — список доступных)</label>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="text" id="admin-cmd-input" placeholder="/ban @user или /premium @user" style="margin:0;">
+        <button class="btn-primary sm" style="width:auto;" onclick="runAdminCommand()">▶</button>
       </div>
-      <p id="admin-status-msg" class="muted" style="margin-top:0.6rem;"></p>
-      <button class="btn-link" onclick="closeModal('modal-admin')">Закрыть</button>
+      <div id="admin-cmd-log" class="hint" style="font-family:monospace;white-space:pre-line;background:var(--surface-2);padding:8px;border-radius:10px;margin-bottom:10px;">Введите /help для просмотра ваших команд</div>
+      <label class="field-label">Управление (@username или ID)</label>
+      <input type="text" id="admin-target-input" placeholder="@username или UUID">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+        <button class="btn-danger" style="margin:0;padding:9px;" onclick="execAdminAction('ban', true)">🚫 Забанить</button>
+        <button class="btn-secondary" onclick="execAdminAction('ban', false)">✅ Разбанить</button>
+        <button class="btn-primary sm" onclick="execAdminAction('premium', true)">✓ Выдать Premium</button>
+        <button class="btn-secondary" onclick="execAdminAction('premium', false)">✕ Снять Premium</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <select id="admin-assign-rank-select" style="margin:0;"></select>
+        <button class="btn-primary sm" style="width:auto;" onclick="execAdminAction('rank')">Выдать ранг</button>
+      </div>
+      <div id="admin-create-rank-box" class="hidden" style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:10px;">
+        <label class="field-label">Создать новую привилегию (Ранг)</label>
+        <input type="text" id="new-rank-name" placeholder="Название ранга">
+        <div class="hint">
+          <label><input type="checkbox" id="nr-panel" style="width:auto;"> Доступ в Админ-панель</label><br>
+          <label><input type="checkbox" id="nr-ban" style="width:auto;"> Право банить (/ban)</label><br>
+          <label><input type="checkbox" id="nr-prem" style="width:auto;"> Право выдавать Premium (/premium)</label><br>
+          <label><input type="checkbox" id="nr-ranks" style="width:auto;"> Право создавать/выдавать ранги</label>
+        </div>
+        <button class="btn-primary sm" onclick="createNewRank()">+ Создать привилегию</button>
+      </div>
+      <label class="field-label">Пользователи Prime</label>
+      <div id="admin-users-list" class="list-cards"></div>
     </div>
-  </div>
-
-  <div id="modal-item" class="modal hidden">
-    <div class="modal-card">
-      <h3>Добавить в Витрину / Меню</h3>
-      <input type="text" id="item-title" placeholder="Название (напр. Бургер Prime)">
-      <input type="text" id="item-desc" placeholder="Описание">
-      <input type="number" id="item-price" placeholder="Цена в ₽">
-      <label class="attach-label">📷 Фото товара <input type="file" id="item-file" accept="image/*" hidden></label>
-      <button class="btn-primary" id="btn-save-item">Опубликовать</button>
-      <button class="btn-link" onclick="closeModal('modal-item')">Отмена</button>
-    </div>
-  </div>
+  </div></div>
 
   <script src="supabase.min.js"></script>
-<script src="supabase.min.js"></script>
-  <script src="app.js?v=500"></script>
+  <script src="app.js"></script>
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
